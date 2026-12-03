@@ -590,13 +590,29 @@ function __tmsMatchesPlannedPickupDateRange(trip,range,bounds){
  return !!tripDate&&tripDate>=(range.start||bounds.min)&&tripDate<=(range.end||bounds.max);
 }
 function __TMSTripDateRangePicker({value,onChange,minDate,maxDate}){
- const inputStyle={width:132,height:26,padding:`2px 4px`,border:`1px solid #d9e0e8`,borderRadius:5,font:`inherit`,color:`#181f2a`,background:`#fff`};
- const labelStyle={display:`inline-flex`,alignItems:`center`,gap:4};
- return (0,$.jsxs)(`div`,{role:`group`,"aria-label":`Planned Pickup date range`,style:{display:`flex`,alignItems:`center`,gap:6,padding:`3px 7px`,border:`1px solid #d9e0e8`,borderRadius:6,background:`#fff`,fontSize:12,whiteSpace:`nowrap`},children:[
-  (0,$.jsxs)(`label`,{style:labelStyle,children:[`From`,(0,$.jsx)(`input`,{type:`date`,value:value.start,min:minDate,max:value.end||maxDate,onChange:event=>onChange({...value,start:event.target.value}),"aria-label":`Planned Pickup from`,style:inputStyle})]}),
-  (0,$.jsx)(`span`,{"aria-hidden":!0,children:`–`}),
-  (0,$.jsxs)(`label`,{style:labelStyle,children:[`To`,(0,$.jsx)(`input`,{type:`date`,value:value.end,min:value.start||minDate,max:maxDate,onChange:event=>onChange({...value,end:event.target.value}),"aria-label":`Planned Pickup to`,style:inputStyle})]}),
-  (value.start||value.end)&&(0,$.jsx)(`button`,{type:`button`,"aria-label":`Clear Planned Pickup date range`,title:`Clear date range`,onClick:()=>onChange({start:``,end:``}),style:{padding:0,border:0,background:`transparent`,color:`#64748b`,fontSize:16,lineHeight:1,cursor:`pointer`},children:`×`})
+ const [open,setOpen]=(0,_.useState)(false),[draft,setDraft]=(0,_.useState)(value);
+ (0,_.useEffect)(()=>{setDraft(value)},[value]);
+ const changed=draft.start!==value.start||draft.end!==value.end;
+ const formatDate=date=>date?new Date(`${date}T00:00:00`).toLocaleDateString(`en-US`,{month:`short`,day:`numeric`,year:`numeric` }):``;
+ const summary=value.start||value.end?`${formatDate(value.start)||`Any date`} – ${formatDate(value.end)||`Any date`}`:`Select dates`;
+ const inputStyle={width:`100%`,height:34,padding:`4px 8px`,border:`1px solid #d9e0e8`,borderRadius:5,font:`inherit`,color:`#181f2a`,background:`#fff`};
+ const labelStyle={display:`flex`,flexDirection:`column`,gap:5,color:`#475569`,fontSize:12};
+ return (0,$.jsxs)(`div`,{role:`group`,"aria-label":`Planned Pickup date range`,style:{position:`relative`,display:`inline-flex`},children:[
+  (0,$.jsxs)(IT,{type:`default`,"aria-expanded":open,"aria-haspopup":`dialog`,onClick:()=>{setDraft(value);setOpen(current=>!current)},children:[(0,$.jsx)(`span`,{children:`Date range`}),(0,$.jsx)(`span`,{style:{marginLeft:8,color:`#64748b`,fontSize:12},children:summary})]}),
+  open&&(0,$.jsxs)(`div`,{role:`dialog`,"aria-label":`Choose Planned Pickup date range`,style:{position:`absolute`,top:`calc(100% + 6px)`,right:0,zIndex:1100,width:320,maxWidth:`calc(100vw - 32px)`,padding:14,border:`1px solid #d9e0e8`,borderRadius:8,background:`#fff`,boxShadow:`0 8px 24px rgba(15,23,42,.16)`},children:[
+   (0,$.jsx)(`strong`,{children:`Planned Pickup date range`}),
+   (0,$.jsxs)(`div`,{style:{display:`grid`,gridTemplateColumns:`1fr 1fr`,gap:10,marginTop:12},children:[
+    (0,$.jsxs)(`label`,{style:labelStyle,children:[`From`,(0,$.jsx)(`input`,{type:`date`,value:draft.start,min:minDate,max:draft.end||maxDate,onChange:event=>setDraft(previous=>({...previous,start:event.target.value})),"aria-label":`Planned Pickup from`,style:inputStyle})]}),
+    (0,$.jsxs)(`label`,{style:labelStyle,children:[`To`,(0,$.jsx)(`input`,{type:`date`,value:draft.end,min:draft.start||minDate,max:maxDate,onChange:event=>setDraft(previous=>({...previous,end:event.target.value})),"aria-label":`Planned Pickup to`,style:inputStyle})]})
+   ]}),
+   (0,$.jsxs)(`div`,{style:{display:`flex`,justifyContent:`space-between`,alignItems:`center`,marginTop:14},children:[
+    (0,$.jsx)(IT,{type:`text`,disabled:!draft.start&&!draft.end,onClick:()=>setDraft({start:``,end:``}),children:`Clear dates`}),
+    (0,$.jsxs)(`div`,{style:{display:`flex`,gap:8},children:[
+     (0,$.jsx)(IT,{onClick:()=>{setDraft(value);setOpen(false)},children:`Cancel`}),
+     (0,$.jsx)(IT,{type:`primary`,disabled:!changed,onClick:()=>{onChange(draft);setOpen(false)},children:`Apply`})
+    ]})
+   ]})
+  ]})
  ]});
 }
 function __tmsWithSorters(columns,getters,sort){const now=Date.now();return columns.map(column=>{const key=column.key||column.dataIndex,get=getters[key];return get?{...column,sorter:(a,b)=>__tmsCompareValues(get(a,now),get(b,now)),sortDirections:[`ascend`,`descend`,`ascend`],...(sort?{sortOrder:sort.key===key?sort.order:null}: {})}:column})}
