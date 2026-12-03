@@ -517,7 +517,7 @@ function __tmsConfirmationExpiry(trip){const deadline=Number(trip.confirmationDe
 function __tmsIsForAllocation(trip){return !!trip&&trip.status===`CREATED`&&!trip.cancellationRequested&&!trip.manualAllocationActive&&!trip.vehicle}
 function __tmsNeedsManualAllocation(trip){return __tmsIsForAllocation(trip)&&(!!trip.manualHaulerSelectionUnlocked||!!trip.allHaulersDeclined||!!trip.manualOnlyAfterCancellation)}
 const __TMS_CANCELLATION_REASONS=[
- {value:`VEHICLE_UNAVAILABILITY`,label:`Vehicle Unavailability due to unexpected issue requires immediate repair or maintenance.`},
+ {value:`VEHICLE_UNAVAILABILITY`,label:`Vehicle Unavailability`},
  {value:`VEHICLE_CAPACITY_MISMATCH`,label:`Vehicle Capacity Mismatch`},
  {value:`DRIVER_UNAVAILABILITY`,label:`Driver Unavailability`},
  {value:`OPERATIONAL_SCHEDULING_CONFLICT`,label:`Operational Scheduling Conflict`},
