@@ -882,7 +882,7 @@ function __TMSDispatchTripTable({trips,role,hauler,onOpenTrip,onRefresh,refreshi
   ]})},
   {title:`ROUTE`,key:`route`,width:190,render:(value,trip)=>(0,$.jsx)(__TMSRouteCell,{trip})},
   {title:`PLANNED PICKUP`,key:`pickup`,width:170,render:(value,trip)=>(0,$.jsx)(`span`,{className:`mono`,children:formatTime(trip.plannedPickupDateTime)})},
-  {title:`ETA FOR PICKUP`,key:`eta`,width:190,render:(value,trip)=>(0,$.jsx)(`div`,{className:`cell-title`,children:(()=>{const eta=__tmsPickupEta(trip);return eta?__tmsFormatDateTime(eta):trip.etaMinutes!=null?`${trip.etaMinutes} min`:`—`})()})},
+  {title:`ETA FOR PICKUP`,key:`eta`,width:190,render:(value,trip)=>(0,$.jsx)(`div`,{className:`cell-title`,children:(()=>{const eta=__tmsPickupEta(trip),plannedPickup=__tmsParseDate(trip.plannedPickupDateTime);return eta?__tmsEtaNode(__tmsPickupEtaColor(eta,plannedPickup),__tmsFormatDateTime(eta)):trip.etaMinutes!=null?`${trip.etaMinutes} min`:`—`})()})},
   {title:`HAULER / VEHICLE`,key:`haulerVehicle`,width:245,render:(value,trip)=>(0,$.jsxs)(`div`,{className:`tms-dispatch-table-assignment`,children:[
    (0,$.jsx)(`div`,{className:`cell-title`,children:trip.status===`CREATED`?`—`:trip.hauler||`—`}),
    (0,$.jsx)(`div`,{className:`cell-sub mono`,children:trip.status===`CREATED`?`Vehicle: —`:`Vehicle: ${trip.vehicle||`—`}`}),
