@@ -619,7 +619,7 @@ function __TMSTripFilterControl({dateRange,statuses,statusOptions,minDate,maxDat
   (0,$.jsx)(lP,{open,centered:!0,title:`Filter`,okText:`Apply`,cancelText:`Cancel`,onCancel:()=>setOpen(false),onOk:()=>{onApply(draftDateRange,draftStatuses);setOpen(false)},maskClosable:!1,keyboard:!0,destroyOnHidden:!0,children:(0,$.jsxs)(`div`,{style:{display:`grid`,gap:18,width:`100%`},children:[
    (0,$.jsxs)(`div`,{children:[
     (0,$.jsx)(`div`,{style:{fontWeight:600,marginBottom:8},children:`Date range`}),
-    (0,$.jsx)(`div`,{className:`cell-sub`,style:{marginBottom:10},children:`Select pickup dates from the past 3 months up to 2 months ahead.`}),
+    (0,$.jsx)(`div`,{className:`cell-sub`,style:{marginBottom:10},children:`Select pickup dates from the past 3 months up to 2 months ahead from the current date.`}),
     (0,$.jsxs)(`div`,{style:{display:`grid`,gridTemplateColumns:`1fr 1fr`,gap:12},children:[
      (0,$.jsxs)(`label`,{style:labelStyle,children:[`From`,(0,$.jsx)(`input`,{type:`date`,value:draftDateRange.start,min:minDate,max:draftDateRange.end||maxDate,onChange:event=>setDraftDateRange(previous=>({...previous,start:event.target.value})),"aria-label":`Planned Pickup from`,style:inputStyle})]}),
      (0,$.jsxs)(`label`,{style:labelStyle,children:[`To`,(0,$.jsx)(`input`,{type:`date`,value:draftDateRange.end,min:draftDateRange.start||minDate,max:maxDate,onChange:event=>setDraftDateRange(previous=>({...previous,end:event.target.value})),"aria-label":`Planned Pickup to`,style:inputStyle})]})
