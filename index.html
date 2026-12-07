@@ -614,7 +614,7 @@ function __TMSTripFilterControl({dateRange,statuses,statusOptions,minDate,maxDat
   (0,$.jsx)(lP,{open,centered:!0,title:`Filter`,okText:`Apply`,cancelText:`Cancel`,onCancel:()=>setOpen(false),onOk:()=>{onApply(draftDateRange,draftStatuses);setOpen(false)},maskClosable:!1,keyboard:!0,destroyOnHidden:!0,children:(0,$.jsxs)(`div`,{style:{display:`grid`,gap:18,width:`100%`},children:[
    (0,$.jsxs)(`div`,{children:[
     (0,$.jsx)(`div`,{style:{fontWeight:600,marginBottom:8},children:`Date range`}),
-    (0,$.jsx)(`div`,{className:`cell-sub`,style:{marginBottom:10},children:`Choose planned pickup dates within the last two months.`}),
+    (0,$.jsx)(`div`,{className:`cell-sub`,style:{marginBottom:10},children:`Select pickup dates from the past 3 months up to 2 months ahead.`}),
     (0,$.jsxs)(`div`,{style:{display:`grid`,gridTemplateColumns:`1fr 1fr`,gap:12},children:[
      (0,$.jsxs)(`label`,{style:labelStyle,children:[`From`,(0,$.jsx)(`input`,{type:`date`,value:draftDateRange.start,min:minDate,max:draftDateRange.end||maxDate,onChange:event=>setDraftDateRange(previous=>({...previous,start:event.target.value})),"aria-label":`Planned Pickup from`,style:inputStyle})]}),
      (0,$.jsxs)(`label`,{style:labelStyle,children:[`To`,(0,$.jsx)(`input`,{type:`date`,value:draftDateRange.end,min:draftDateRange.start||minDate,max:maxDate,onChange:event=>setDraftDateRange(previous=>({...previous,end:event.target.value})),"aria-label":`Planned Pickup to`,style:inputStyle})]})
@@ -883,11 +883,11 @@ function __TMSDispatchTripTable({trips,role,hauler,onOpenTrip,onRefresh,refreshi
   const canChange=isHaulerRole&&!trip.cancellationRequested&&![`CREATED`,`CLOSED`,`COMPLETED`,`WAITING_FOR_CONFIRMATION`,`PENDING_VEHICLE`].includes(trip.status);
   const canCancel=isHaulerRole&&!trip.cancellationRequested&&![`CREATED`,`CLOSED`,`COMPLETED`,`WAITING_FOR_CONFIRMATION`].includes(trip.status);
   const items=[
-   {key:`change`,label:`Change Vehicle / Driver`,disabled:!canChange,onClick:()=>{if(canChange)onChange(trip.id)}},
+   {key:`assign`,label:`Assign Vehicle & Driver`,disabled:!canAssign,onClick:()=>{if(canAssign)onAssign(trip.id)}},
    {key:`confirm`,label:`Confirm`,disabled:!canConfirmDecline,onClick:()=>{if(canConfirmDecline)onConfirmTrip(trip.id)}},
    {key:`decline`,label:`Decline`,danger:true,disabled:!canConfirmDecline,onClick:()=>{if(canConfirmDecline)onDecline(trip.id)}},
    {key:`dispatch`,label:`Dispatch`,disabled:!canDispatch,onClick:()=>{if(canDispatch)onDispatch(trip.id)}},
-   {key:`assign`,label:`Assign Vehicle & Driver`,disabled:!canAssign,onClick:()=>{if(canAssign)onAssign(trip.id)}},
+   {key:`change`,label:`Change Vehicle / Driver`,disabled:!canChange,onClick:()=>{if(canChange)onChange(trip.id)}},
    {type:`divider`},
    ...(canCancel?[{key:`cancel`,label:`Request Cancellation`,danger:true,onClick:()=>onCancel(trip.id)}]:[]),
    {key:`refresh`,label:`Refresh`,disabled:refreshingIds.has(trip.id),onClick:()=>onRefresh(trip.id)},
