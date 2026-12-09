@@ -551,15 +551,11 @@ function __TMSCancellationReasonCheckboxes({value, onChange, form, singleSelect=
 }
 function __tmsUniqueTripCount(trips){return new Set(trips.map(trip=>trip.id)).size}
 function __tmsKpiSegmentsDisabled(module,kpiKey,selectedKpiIds){
- const enabledKeys=module===`planning`?new Set(kpiKey===`ALL`
-  ?[`planning:ALL`,`planning:ACTIVE`,`planning:CLOSED`]
-  :kpiKey===`FOR_ALLOCATION`
-   ?[`planning:FOR_ALLOCATION`,`planning:AUTO_ALLOCATION`,`planning:MANUAL_ALLOCATION`]
-   :[`planning:EXECUTED`,`planning:EXECUTED_ONGOING`,`planning:EXECUTED_COMPLETED`])
-  :new Set(kpiKey===`TOTAL`
-   ?[`dispatch:TOTAL`,`dispatch:DISPATCH_ACTIVE`,`dispatch:DISPATCH_CLOSED`]
-   :[`dispatch:DISPATCH_EXECUTED`,`dispatch:DISPATCH_EXECUTED_ONGOING`,`dispatch:DISPATCH_EXECUTED_COMPLETED`]);
- return Array.from(selectedKpiIds).some(id=>id.startsWith(`${module}:`)&&!enabledKeys.has(id));
+ const isTotalCard=module===`planning`?kpiKey===`ALL`:kpiKey===`TOTAL`;
+ const totalKeys=module===`planning`?[`planning:ALL`,`planning:ACTIVE`,`planning:CLOSED`]:[`dispatch:TOTAL`,`dispatch:DISPATCH_ACTIVE`,`dispatch:DISPATCH_CLOSED`];
+ if(isTotalCard)return Array.from(selectedKpiIds).some(id=>id.startsWith(`${module}:`)&&!totalKeys.includes(id));
+ const totalSegments=module===`planning`?[`planning:ACTIVE`,`planning:CLOSED`]:[`dispatch:DISPATCH_ACTIVE`,`dispatch:DISPATCH_CLOSED`];
+ return Array.from(selectedKpiIds).some(id=>totalSegments.includes(id));
 }
 function __TMSKpiCardWithSegments({kpi,selected,segments,selectedKpiIds,onSelect,onSegmentSelect,module=`planning`}){
  const segmentsDisabled=__tmsKpiSegmentsDisabled(module,kpi.key,selectedKpiIds);
@@ -1711,13 +1707,13 @@ function toggleKpiSelection(kpiId){
  if(p===`planning`){
   const lifecycleKpis=[`planning:ACTIVE`,`planning:CLOSED`];
   const allocationKpis=[`planning:FOR_ALLOCATION`,`planning:AUTO_ALLOCATION`,`planning:MANUAL_ALLOCATION`];
-  const executedKpis=[`planning:EXECUTED_ONGOING`,`planning:EXECUTED_COMPLETED`];
+  const executedKpis=[`planning:EXECUTED`,`planning:EXECUTED_ONGOING`,`planning:EXECUTED_COMPLETED`];
   const group=lifecycleKpis.includes(kpiId)?lifecycleKpis:allocationKpis.includes(kpiId)?allocationKpis:executedKpis.includes(kpiId)?executedKpis:null;
   if(group){
    setShowAllTrips(false);
    setSelectedKpiIds(previous=>{
     const wasSelected=previous.has(kpiId),next=new Set(previous);
-    Array.from(next).filter(id=>id.startsWith(`planning:`)).forEach(id=>next.delete(id));
+    [...group,...lifecycleKpis].forEach(id=>next.delete(id));
     if(!wasSelected)next.add(kpiId);
     return next;
    });
@@ -1726,7 +1722,7 @@ function toggleKpiSelection(kpiId){
   if(kpiId!==`planning:ALL`){
    setSelectedKpiIds(previous=>{
     const next=new Set(previous);
-    [`planning:ACTIVE`,`planning:CLOSED`,`planning:FOR_ALLOCATION`,`planning:AUTO_ALLOCATION`,`planning:MANUAL_ALLOCATION`,`planning:EXECUTED`,`planning:EXECUTED_ONGOING`,`planning:EXECUTED_COMPLETED`].forEach(id=>next.delete(id));
+    lifecycleKpis.forEach(id=>next.delete(id));
     if(next.has(kpiId))next.delete(kpiId);else next.add(kpiId);
     return next;
    });
@@ -1736,13 +1732,13 @@ function toggleKpiSelection(kpiId){
  }
  if(p===`dispatch`){
   const lifecycleKpis=[`dispatch:DISPATCH_ACTIVE`,`dispatch:DISPATCH_CLOSED`];
-  const executedKpis=[`dispatch:DISPATCH_EXECUTED_ONGOING`,`dispatch:DISPATCH_EXECUTED_COMPLETED`];
+  const executedKpis=[`dispatch:DISPATCH_EXECUTED`,`dispatch:DISPATCH_EXECUTED_ONGOING`,`dispatch:DISPATCH_EXECUTED_COMPLETED`];
   const group=lifecycleKpis.includes(kpiId)?lifecycleKpis:executedKpis.includes(kpiId)?executedKpis:null;
   if(group){
    setShowAllTrips(false);
    setSelectedKpiIds(previous=>{
     const wasSelected=previous.has(kpiId),next=new Set(previous);
-    Array.from(next).filter(id=>id.startsWith(`dispatch:`)).forEach(id=>next.delete(id));
+    [...group,...lifecycleKpis].forEach(id=>next.delete(id));
     if(!wasSelected)next.add(kpiId);
     return next;
    });
@@ -1750,9 +1746,11 @@ function toggleKpiSelection(kpiId){
   }
   if(kpiId!==`dispatch:TOTAL`){
    setSelectedKpiIds(previous=>{
-    const wasSelected=previous.has(kpiId),next=new Set(previous);
-    Array.from(next).filter(id=>id.startsWith(`dispatch:`)).forEach(id=>next.delete(id));
+    const next=new Set(previous);
+    lifecycleKpis.forEach(id=>next.delete(id));
+    const wasSelected=next.has(kpiId);
     if(!wasSelected)next.add(kpiId);
+    else next.delete(kpiId);
     return next;
    });
    setShowAllTrips(false);
