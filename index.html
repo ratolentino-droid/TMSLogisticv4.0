@@ -1907,12 +1907,13 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
  const vehicleValue=isInitial?vehicleTo:isRelease?vehicleFrom:isAssignment?vehicleTo:e.truck||e.vehicle||e.newTruck||e.previousTruck||"";
  const driverValue=isInitial?driverTo:isRelease?(e.previousDriver||e.driver||""):isAssignment?driverTo:e.driver||e.newDriver||e.previousDriver||"";
  const timestamp=__tmsParseDate(e.timestamp);
- const dateStamp=timestamp?timestamp.getFullYear()+"-"+String(timestamp.getMonth()+1).padStart(2,"0")+"-"+String(timestamp.getDate()).padStart(2,"0")+" "+timestamp.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:true} ):e.timestamp||"-";
+ const dateStamp=timestamp?String(timestamp.getMonth()+1).padStart(2,"0")+"-"+String(timestamp.getDate()).padStart(2,"0")+"-"+timestamp.getFullYear()+" "+timestamp.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:true} ):e.timestamp||"-";
  return {children:(0,$.jsxs)($.Fragment,{children:[
   (0,$.jsx)("strong",{children:title}),
   showVehicle?(0,$.jsx)("div",{children:"Vehicle: "+(vehicleValue||"-")}):null,
   showDriver?(0,$.jsx)("div",{children:"Driver: "+(driverValue||"-")}):null,
-  (0,$.jsx)("div",{className:"cell-sub",children:"Hauler: "+(e.hauler||"-")+" | Datestamp: "+dateStamp}),
+  (0,$.jsx)("div",{children:"Hauler: "+(e.hauler||"-")}),
+  (0,$.jsx)("div",{className:"cell-sub",children:"Date stamp: "+dateStamp}),
   e.reason?(0,$.jsx)("div",{className:"cell-sub",children:"Reason: "+e.reason}):null,
   e.requestedBy?(0,$.jsx)("div",{className:"cell-sub",children:"Requested by: "+e.requestedBy}):null
  ]})};
