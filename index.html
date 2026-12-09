@@ -411,7 +411,8 @@ __TMS_DEMO_TRIPS.push(__tmsDemoTrip(__TMS_TWO_SO_TRIP,__TMS_DEMO_TRIPS.length,`W
 const __TMS_SHIPMENT_MILESTONE_DEMO_CONFIGS=[
  {id:`TRIP-3101`,status:`INCOMING`,checkInTime:null,departedPickupTime:null,actualArrival:null,departedDestTime:null,plannedPickupDateTime:`2026-12-10 09:00`,incomingDateTime:`2026-12-09 10:00`},
  {id:`TRIP-3102`,status:`COMPLETED`,checkInTime:`2026-12-08 08:45`,departedPickupTime:`2026-12-08 09:15`,actualArrival:`2026-12-08 10:50`,departedDestTime:`2026-12-08 11:15`,plannedPickupDateTime:`2026-12-08 09:00`,incomingDateTime:`2026-12-08 08:00`},
- {id:`TRIP-3103`,status:`IN_TRANSIT`,checkInTime:`2026-12-08 10:00`,departedPickupTime:`2026-12-08 10:30`,actualArrival:null,departedDestTime:null,plannedPickupDateTime:`2026-12-08 09:00`,incomingDateTime:`2026-12-08 08:00`}
+ {id:`TRIP-3103`,status:`IN_TRANSIT`,checkInTime:`2026-12-08 10:00`,departedPickupTime:`2026-12-08 10:30`,actualArrival:null,departedDestTime:null,plannedPickupDateTime:`2026-12-08 09:00`,incomingDateTime:`2026-12-08 08:00`},
+ {id:`TRIP-3105`,status:`IN_TRANSIT`,checkInTime:`2026-12-09 10:00`,departedPickupTime:`2026-12-09 10:30`,actualArrival:null,departedDestTime:null,plannedPickupDateTime:`2026-12-09 09:00`,incomingDateTime:`2026-12-09 08:00`}
 ];
 __TMS_SHIPMENT_MILESTONE_DEMO_CONFIGS.forEach((config,index)=>{
  const tripIdSuffix=config.id.slice(5);
@@ -425,7 +426,7 @@ __TMS_SHIPMENT_MILESTONE_DEMO_CONFIGS.forEach((config,index)=>{
  trip.actualArrival=config.actualArrival;
  trip.departedDestTime=config.departedDestTime;
  trip.plannedPickupDateTime=config.plannedPickupDateTime;
- trip.plannedDropOffDateTime=config.status===`INCOMING`?`2026-12-10 12:00`:`2026-12-08 11:00`;
+ trip.plannedDropOffDateTime=config.status===`INCOMING`?`2026-12-10 12:00`:`${config.plannedPickupDateTime.slice(0,10)} 11:00`;
  trip.dropoffs=trip.dropoffs.map(dropoff=>({
   ...dropoff,id:`DO-${tripIdSuffix}-1`,soNumber:`SO-${tripIdSuffix}`,
   plannedArrivalDateTime:trip.plannedDropOffDateTime
@@ -1437,7 +1438,7 @@ function yH({trip:e}){
  const pickupMissed=!!(pickupActual&&pickupPlanned&&pickupActual.getTime()>pickupPlanned.getTime());
  const t=[
   {title:`Dispatched`,complete:!!e.incomingDateTime&&e.incomingDateTime!==`Pending`,details:[e.incomingDateTime&&e.incomingDateTime!==`Pending`?formatMilestoneDateTime(e.incomingDateTime):``].filter(Boolean)},
-  {title:`Arrived at Pickup`,complete:!!e.checkInTime,missed:pickupMissed,statusLabel:e.checkInTime?``:`Upcoming`,details:[e.origin||``,formatMilestoneDateTime(e.checkInTime)].filter(Boolean)},
+  {title:`Arrived at Pickup`,complete:!!e.checkInTime,missed:pickupMissed,details:[e.origin||``,pickupMissed?`-`:formatMilestoneDateTime(e.checkInTime)].filter(Boolean)},
   ...dropoffs.flatMap((dropoff,index)=>{
    const actualArrival=dropoff.actualArrivalDateTime||dropoff.actualArrival||dropoff.arrivalDateTime||dropoff.arrivedAt||(index===0?e.actualArrival:null);
    return [
@@ -1450,7 +1451,7 @@ function yH({trip:e}){
   const color=step.complete?(step.missed?`missed`:`done`):index===activeIndex?`current`:`upcoming`;
   return{...step,color};
  });
- return(0,$.jsx)(`div`,{className:`milestone-vertical`,children:r.map((step,index)=>(0,$.jsxs)(`div`,{className:`milestone-vertical-item ${step.color}`,children:[(0,$.jsx)(`div`,{className:`milestone-vertical-rail`,children:(0,$.jsx)(`span`,{className:`milestone-vertical-dot`,style:step.color===`missed`?{background:`#c62828`,borderColor:`#c62828`,color:`#fff`}:undefined,children:step.complete?`✓`:index+1})}),(0,$.jsxs)(`div`,{className:`milestone-vertical-content`,children:[(0,$.jsx)(`strong`,{style:step.color===`missed`?{color:`#c62828`}:undefined,children:step.title}),step.statusLabel&&(0,$.jsx)(`span`,{style:{display:`block`,marginTop:3,fontSize:12,fontWeight:600,color:`#64748b`},children:step.statusLabel}),step.details.map((detail,detailIndex)=>(0,$.jsx)(`div`,{className:`cell-sub`,children:detail},detailIndex))]})]},index))});
+ return(0,$.jsx)(`div`,{className:`milestone-vertical`,children:r.map((step,index)=>(0,$.jsxs)(`div`,{className:`milestone-vertical-item ${step.color}`,children:[(0,$.jsx)(`div`,{className:`milestone-vertical-rail`,children:(0,$.jsx)(`span`,{className:`milestone-vertical-dot`,style:step.color===`missed`?{background:`#c62828`,borderColor:`#c62828`,color:`#fff`}:undefined,children:step.complete?`✓`:index+1})}),(0,$.jsxs)(`div`,{className:`milestone-vertical-content`,children:[(0,$.jsx)(`strong`,{style:step.color===`missed`?{color:`#c62828`}:undefined,children:step.title}),step.details.map((detail,detailIndex)=>(0,$.jsx)(`div`,{className:`cell-sub`,children:detail},detailIndex))]})]},index))});
 }
 
 // Dock Ops layout: scoped to the warehouse persona. Existing trip actions still use
