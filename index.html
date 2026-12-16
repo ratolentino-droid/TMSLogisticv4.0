@@ -1456,7 +1456,7 @@ function yH({trip:e}){
 }
 
 // Yard Management uses the existing trip records and warehouse check-in actions.
-function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWarn}){
+function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onWarn}){
  const h=(tag,props,...children)=>(0,$.jsx)(tag,children.length?{...props,children:children.length===1?children[0]:children}:props);
  const dockIds=[`Dock 01`,`Dock 02`,`Dock 03`,`Dock 04`];
  const [facility,setFacility]=(0,_.useState)(`DC URC Calamba`);
@@ -1469,11 +1469,9 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWa
  const [assignmentError,setAssignmentError]=(0,_.useState)(``);
  const [assignmentBusy,setAssignmentBusy]=(0,_.useState)(!1);
  const assignmentBusyRef=(0,_.useRef)(!1);
- const [queueSearch,setQueueSearch]=(0,_.useState)(``);
- const [operationFilter,setOperationFilter]=(0,_.useState)(`ALL`);
  const [queueFilter,setQueueFilter]=(0,_.useState)(`ALL`);
  const [now,setNow]=(0,_.useState)(Date.now());
- const [lastUpdated,setLastUpdated]=(0,_.useState)(()=>sH());
+ const [lastUpdated]=(0,_.useState)(()=>sH());
  (0,_.useEffect)(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[]);
  const facilityTrips=allTrips.filter(trip=>(trip.facility||trip.warehouse||trip.origin)===facility);
  const activeTrips=facilityTrips.filter(trip=>[`INCOMING`,`CHECKED_IN`].includes(trip.status));
@@ -1489,8 +1487,6 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWa
  const waitingTrips=activeTrips.filter(trip=>trip.status===`CHECKED_IN`&&!trip.dock);
  const queueTrips=activeTrips.filter(trip=>trip.status===`INCOMING`||trip.status===`CHECKED_IN`&&!trip.dock);
  const totalTrucks=waitingTrips.length+approachingTrips.length;
- const selectedDockRecord=dockRecords.find(dock=>dock.id===selectedDock);
- const activeDockTrip=selectedDockRecord?.trip;
  const availableDocks=dockRecords.filter(dock=>dock.status===`available`).map(dock=>dock.id);
  const eligibleTrips=facilityTrips.filter(trip=>[`INCOMING`,`CHECKED_IN`].includes(trip.status)&&!trip.dock&&!!trip.vehicle);
  const dismissAssignment=()=>{assignmentBusyRef.current=!1;setAssignmentDock(null);setAssignmentTripId(``);setAssignmentError(``);setAssignmentBusy(!1)};
@@ -1541,7 +1537,7 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWa
   return hours?`${hours}h ${String(remaining).padStart(2,`0`)}m`:`${minutes}m`;
  };
  const queueBase=queueTrips.filter(trip=>queueFilter===`ALL`||queueFilter===`APPROACHING`&&trip.status===`INCOMING`||queueFilter===`WAITING`&&trip.status===`CHECKED_IN`&&!trip.dock);
- const queue=queueBase.filter(trip=>operationFilter===`ALL`||operationFor(trip).toUpperCase()===operationFilter).filter(trip=>!queueSearch.trim()||[trip.id,trip.vehicle,trip.hauler].some(value=>String(value||``).toLowerCase().includes(queueSearch.trim().toLowerCase())));
+ const queue=queueBase;
  const dockFilter=activeKpi===`AVAILABLE`?`available`:activeKpi===`RESERVED`?`reserved`:activeKpi===`OCCUPIED`?`occupied`:null;
  const sortedDocks=[...dockRecords].filter(dock=>!dockFilter||dock.status===dockFilter).sort((a,b)=>{
   if(sort===`number`)return a.index-b.index;
@@ -1550,9 +1546,8 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWa
  });
  const dockMatchesFilter=dock=>!dockFilter||dock.status===dockFilter;
  const tripLink=trip=>h(`button`,{type:`button`,className:`dockops-trip-link`,onClick:event=>{event.stopPropagation();onOpenTrip(trip.id)},title:`Open details for ${trip.id}`},trip.id);
- const refresh=async()=>{if(onRefresh)await onRefresh();setLastUpdated(sH())};
  const dockStatusLabel=dock=>dock.status===`occupied`?`Loading`:dock.status===`reserved`?`Reserved`:`Available`;
- const statusDot=dock=>h(`span`,{className:`dockops-status`,tabIndex:0,role:`img`,'aria-label':`Status: ${dockStatusLabel(dock)}`,'data-tooltip':dockStatusLabel(dock)},h(`i`,{'aria-hidden':true}));
+ const renderStatusLabel=dock=>h(`span`,{className:`dockops-status dockops-status--${dock.status}`},dockStatusLabel(dock));
  const selectedKpi=(key)=>activeKpi===key;
  const kpiItems=[
   {key:`ALL`,label:`Total Docks`,count:dockRecords.length,unit:`docks`},
@@ -1568,11 +1563,15 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWa
  const renderDockCard=dock=>{
   const trip=dock.trip,statusLabel=dockStatusLabel(dock),statusClass=dock.status===`occupied`?`loading`:dock.status;
   return h(`article`,{key:dock.id,className:`dockops-card dockops-card--${statusClass}${selectedDock===dock.id?` is-selected`:``}`,'data-dock-id':dock.id,onClick:()=>setSelectedDock(dock.id)},
-   h(`div`,{className:`dockops-card-head`},h(`strong`,{},dock.id),trip&&h(`span`,{className:`dockops-card-divider`},`|`),trip&&tripLink(trip),statusDot(dock),
+   h(`div`,{className:`dockops-card-head`},h(`strong`,{},dock.id),trip&&h(`span`,{className:`dockops-card-divider`},`|`),trip&&tripLink(trip),renderStatusLabel(dock),
     h(`button`,{type:`button`,className:`dockops-kebab`,'aria-label':`${dock.id} options`,title:`${dock.id} options`,onClick:event=>{event.stopPropagation();setSelectedDock(dock.id)}},`...`)),
    h(`div`,{className:`dockops-info`},h(`div`,{},h(`span`,{},`Hauler:`),h(`strong`,{},trip?.hauler||`-`)),h(`div`,{},h(`span`,{},`Vehicle Plate:`),h(`strong`,{},trip?.vehicle||`-`))),
    dock.status===`reserved`&&h(`div`,{className:`dockops-arrival`},`Arrival in: `,h(`strong`,{},arrivalCountdown(trip))),
-   dock.status===`available`&&h(`button`,{type:`button`,className:`dockops-assign`,onClick:event=>{event.stopPropagation();openAssignment(dock.id)}},`Assign Vehicle`)
+   dock.status===`available`&&h(`button`,{type:`button`,className:`dockops-assign`,onClick:event=>{event.stopPropagation();openAssignment(dock.id)}},`Assign Vehicle`),
+   dock.occupied&&h(`div`,{className:`dockops-card-actions`},
+    h(`button`,{type:`button`,className:`dockops-action dockops-action--primary`,onClick:event=>{event.stopPropagation();onUpdate(trip.id,{status:`IN_TRANSIT`,departedPickupTime:sH(),dock:``},`Departed pickup`,`Vehicle left the loading bay.`)}},`Depart Pickup`),
+    h(`button`,{type:`button`,className:`dockops-action`,onClick:event=>{event.stopPropagation();onNotify(`DRIVER`,trip.id,`Dock assignment reminder`,`Reminder for ${trip.id}: please proceed to ${dock.id}.`)}},trip.driverNotificationStatus===`QUEUED`?`Resend Notification`:`Notify Driver`)
+   )
   );
  };
  const renderVisualDock=dock=>{
@@ -1583,15 +1582,6 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWa
    h(`span`,{className:`dockops-visual-trip`},trip?trip.id:`-`)
   );
  };
- const detailPanel=selectedDockRecord&&h(`div`,{className:`dockops-selected-details`},
-  h(`div`,{className:`dockops-selected-summary`},h(`strong`,{},selectedDockRecord.id),h(`span`,{className:`dockops-detail-status dockops-detail-status--${selectedDockRecord.status}`},dockStatusLabel(selectedDockRecord)),selectedDockRecord.trip&&tripLink(selectedDockRecord.trip)),
-  h(`div`,{className:`dockops-detail-fields`},h(`span`,{},`Hauler: ${selectedDockRecord.trip?.hauler||`-`}`),h(`span`,{},`Vehicle Plate: ${selectedDockRecord.trip?.vehicle||`-`}`)),
-  selectedDockRecord.status===`available`&&h(`button`,{type:`button`,className:`dockops-assign`,onClick:()=>openAssignment(selectedDockRecord.id)},`Assign Vehicle`),
-  selectedDockRecord.occupied&&h(`div`,{className:`dockops-detail-actions`},
-   h(`button`,{type:`button`,className:`dockops-action dockops-action--primary`,onClick:()=>onUpdate(selectedDockRecord.trip.id,{status:`IN_TRANSIT`,departedPickupTime:sH(),dock:``},`Departed pickup`,`Vehicle left the loading bay.`)},`Depart Pickup`),
-   h(`button`,{type:`button`,className:`dockops-action`,onClick:()=>onNotify(`DRIVER`,selectedDockRecord.trip.id,`Dock assignment reminder`,`Reminder for ${selectedDockRecord.trip.id}: please proceed to ${selectedDockRecord.id}.`)},selectedDockRecord.trip.driverNotificationStatus===`QUEUED`?`Resend Notification`:`Notify Driver`)
-  )
- );
  const kpiKeyFilter=activeKpi===`WAITING`?`WAITING`:activeKpi===`APPROACHING`?`APPROACHING`:null;
  const visibleQueue=kpiKeyFilter===`WAITING`?queue.filter(trip=>trip.status===`CHECKED_IN`&&!trip.dock):kpiKeyFilter===`APPROACHING`?queue.filter(trip=>trip.status===`INCOMING`):queue;
  const queueColumns=[
@@ -1606,7 +1596,7 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWa
  const statusKpiFilter=activeKpi===`ALL`||activeKpi===`TOTAL_TRUCKS`||activeKpi===`WAITING`||activeKpi===`APPROACHING`?null:activeKpi;
  const statusFilteredDocks=statusKpiFilter?dockRecords.filter(dock=>dock.status===statusKpiFilter.toLowerCase()):dockRecords;
  return h(`div`,{className:`dockops-page`},
-  h(`div`,{className:`dockops-page-heading`},h(`h1`,{},`Yard Management`),h(`div`,{className:`dockops-toolbar`},h(`label`,{},h(`strong`,{},`Facility`),h(`select`,{value:facility,onChange:event=>{setFacility(event.target.value);setSelectedDock(null);setActiveKpi(`ALL`);setQueueFilter(`ALL`)}},h(`option`,{value:`DC URC Calamba`},`DC URC Calamba`))),h(`span`,{className:`dockops-updated`},`Last Updated: ${lastUpdated}`),h(`button`,{type:`button`,className:`dockops-refresh`,onClick:refresh,'aria-label':`Refresh Dock Operations`},`...`))),
+  h(`div`,{className:`dockops-page-heading`},h(`h1`,{},`Yard Management`),h(`div`,{className:`dockops-toolbar`},h(`label`,{},h(`strong`,{},`Facility`),h(`select`,{value:facility,onChange:event=>{setFacility(event.target.value);setSelectedDock(null);setActiveKpi(`ALL`);setQueueFilter(`ALL`)}},h(`option`,{value:`DC URC Calamba`},`DC URC Calamba`))),h(`span`,{className:`dockops-updated`},`Last Updated: ${lastUpdated}`))),
   h(`section`,{className:`dockops-kpis`},...kpiItems.slice(0,4).map(renderKpi),h(`div`,{className:`dockops-kpi-separator`,role:`separator`,'aria-label':`Dock and truck KPI groups`}),...kpiItems.slice(4).map(renderKpi)),
   h(`section`,{className:`dockops-panel`},
    h(`div`,{className:`dockops-panel-header`},
@@ -1617,11 +1607,9 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWa
      h(`div`,{className:`dockops-yard-title`},`YARD ? ${facility}`),
      h(`div`,{className:`dockops-yard-scroll`},h(`div`,{className:`dockops-yard-station`},h(`div`,{className:`dockops-warehouse`},`WAREHOUSE ? LOADING / UNLOADING BAY`),h(`div`,{className:`dockops-visual-bays`},...dockRecords.map(renderVisualDock)),h(`div`,{className:`dockops-driveway`},`VEHICLE MANEUVERING AREA`))),
      h(`div`,{className:`dockops-legend`},h(`span`,{},h(`i`,{className:`is-available`}),`Available`),h(`span`,{},h(`i`,{className:`is-reserved`}),`Reserved`),h(`span`,{},h(`i`,{className:`is-occupied`}),`Loading`))
-    ),
-    detailPanel
+    )
    ),
-  h(`section`,{className:`dockops-queue-panel`},h(`div`,{className:`dockops-queue-heading`},h(`div`,{},h(`h2`,{},`Vehicle Queue`),h(`p`,{},`Approaching and checked-in vehicles at ${facility}`)),h(`span`,{className:`dockops-queue-count`},`${visibleQueue.length} vehicles`)),
-   h(`div`,{className:`dockops-queue-tools`},h(`input`,{type:`search`,value:queueSearch,onChange:event=>setQueueSearch(event.target.value),placeholder:`Search trip, plate number, hauler...`,'aria-label':`Search vehicle queue`}),h(`select`,{value:operationFilter,onChange:event=>setOperationFilter(event.target.value),'aria-label':`Operation filter`},h(`option`,{value:`ALL`},`Operation: All`),h(`option`,{value:`LOADING`},`Loading`),h(`option`,{value:`UNLOADING`},`Unloading`)),h(`select`,{value:queueFilter,onChange:event=>{setQueueFilter(event.target.value);setActiveKpi(event.target.value===`WAITING`?`WAITING`:event.target.value===`APPROACHING`?`APPROACHING`:`ALL`)},'aria-label':`Queue filter`},h(`option`,{value:`ALL`},`Status: All`),h(`option`,{value:`WAITING`},`Waiting for Dock`),h(`option`,{value:`APPROACHING`},`Approaching`))),
+  h(`section`,{className:`dockops-queue-panel`},h(`div`,{className:`dockops-queue-heading`},h(`h2`,{},`Vehicle Queue`),h(`select`,{value:queueFilter,onChange:event=>{setQueueFilter(event.target.value);setActiveKpi(event.target.value===`WAITING`?`WAITING`:event.target.value===`APPROACHING`?`APPROACHING`:`ALL`)},'aria-label':`Queue status filter`},h(`option`,{value:`ALL`},`Status: All`),h(`option`,{value:`WAITING`},`Waiting for Dock`),h(`option`,{value:`APPROACHING`},`Approaching`))),
    h(`div`,{className:`dockops-table-wrap`},h(Iz,{rowKey:`id`,className:`dockops-queue-table`,dataSource:visibleQueue,pagination:!1,locale:{emptyText:`No eligible vehicles match the selected filters`},columns:queueColumns,scroll:{x:1050}}))
   ),
   assignmentDock&&h(`div`,{className:`dockops-modal-backdrop`,onClick:event=>{if(event.target===event.currentTarget)dismissAssignment()},onKeyDown:event=>{if(event.key===`Escape`){event.preventDefault();dismissAssignment()}}},
@@ -2090,7 +2078,7 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
    ]})
   ]})
  ]})
-]}),p===`dock`&&(0,$.jsx)(__TMSDockOpsPanel,{allTrips:t,onUpdate:q,onNotify:ee,onOpenTrip:k,onRefresh:refreshTrips,onWarn:message=>e.warning(message)}),p===`audit`&&(0,$.jsx)(eO,{className:`surface-card`,children:(0,$.jsx)(Iz,{rowKey:`id`,dataSource:a,pagination:{pageSize:10},scroll:{x:700},columns:[{title:`TIMESTAMP / EVENT`,key:`event`,width:240,render:(e,t)=>(0,$.jsxs)($.Fragment,{children:[(0,$.jsx)(`div`,{className:`cell-title`,children:t.event}),(0,$.jsx)(`div`,{className:`cell-sub`,children:t.timestamp})]})},{title:`PAYLOAD / ACTION CONTEXT`,dataIndex:`payload`},{title:`TRIP`,dataIndex:`orderId`,width:130,render:e=>(0,$.jsx)(`span`,{className:`mono`,children:e})}]})})]})})]}),(0,$.jsx)(lP,{open:!!V,onCancel:()=>H(null),title:V?`${V.doc.type} · ${V.doc.name}`:`Document`,footer:(0,$.jsx)(IT,{onClick:()=>H(null),children:`Close`}),width:850,children:V&&(0,$.jsxs)($.Fragment,{children:[(0,$.jsx)($A,{size:`small`,column:2,items:[{key:`hauler`,label:`Hauler`,children:V.hauler.name},{key:`status`,label:`Status`,children:(0,$.jsx)(pH,{value:V.doc.status})},{key:`uploaded`,label:`Uploaded`,children:V.doc.uploadDate},{key:`expiry`,label:`Expires`,children:V.doc.expiryDate||`—`}]}),V.doc.fileDataUrl&&(V.doc.fileMimeType===`application/pdf`?(0,$.jsx)(`iframe`,{src:V.doc.fileDataUrl,title:V.doc.name,style:{width:`100%`,height:`65vh`,border:`1px solid #e7ebf0`}}):(0,$.jsx)(`img`,{src:V.doc.fileDataUrl,alt:V.doc.name,style:{maxWidth:`100%`,maxHeight:`65vh`,display:`block`,margin:`auto`}})),!V.doc.fileDataUrl&&(0,$.jsx)(il,{showIcon:!0,type:`info`,message:`The original file is not stored in this demo. Its document record is shown above.`})]})}),(0,$.jsx)(lP,{open:!!__autoAllocationTripId,
+]}),p===`dock`&&(0,$.jsx)(__TMSDockOpsPanel,{allTrips:t,onUpdate:q,onNotify:ee,onOpenTrip:k,onWarn:message=>e.warning(message)}),p===`audit`&&(0,$.jsx)(eO,{className:`surface-card`,children:(0,$.jsx)(Iz,{rowKey:`id`,dataSource:a,pagination:{pageSize:10},scroll:{x:700},columns:[{title:`TIMESTAMP / EVENT`,key:`event`,width:240,render:(e,t)=>(0,$.jsxs)($.Fragment,{children:[(0,$.jsx)(`div`,{className:`cell-title`,children:t.event}),(0,$.jsx)(`div`,{className:`cell-sub`,children:t.timestamp})]})},{title:`PAYLOAD / ACTION CONTEXT`,dataIndex:`payload`},{title:`TRIP`,dataIndex:`orderId`,width:130,render:e=>(0,$.jsx)(`span`,{className:`mono`,children:e})}]})})]})})]}),(0,$.jsx)(lP,{open:!!V,onCancel:()=>H(null),title:V?`${V.doc.type} · ${V.doc.name}`:`Document`,footer:(0,$.jsx)(IT,{onClick:()=>H(null),children:`Close`}),width:850,children:V&&(0,$.jsxs)($.Fragment,{children:[(0,$.jsx)($A,{size:`small`,column:2,items:[{key:`hauler`,label:`Hauler`,children:V.hauler.name},{key:`status`,label:`Status`,children:(0,$.jsx)(pH,{value:V.doc.status})},{key:`uploaded`,label:`Uploaded`,children:V.doc.uploadDate},{key:`expiry`,label:`Expires`,children:V.doc.expiryDate||`—`}]}),V.doc.fileDataUrl&&(V.doc.fileMimeType===`application/pdf`?(0,$.jsx)(`iframe`,{src:V.doc.fileDataUrl,title:V.doc.name,style:{width:`100%`,height:`65vh`,border:`1px solid #e7ebf0`}}):(0,$.jsx)(`img`,{src:V.doc.fileDataUrl,alt:V.doc.name,style:{maxWidth:`100%`,maxHeight:`65vh`,display:`block`,margin:`auto`}})),!V.doc.fileDataUrl&&(0,$.jsx)(il,{showIcon:!0,type:`info`,message:`The original file is not stored in this demo. Its document record is shown above.`})]})}),(0,$.jsx)(lP,{open:!!__autoAllocationTripId,
  onCancel:()=>{
   ++__autoAllocationAttemptRef.current;
   __autoAllocationBusyRef.current=false;
@@ -2871,9 +2859,8 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 .dockops-page-heading h1{margin:0;font-size:28px;font-weight:700;line-height:1.25;letter-spacing:-.04em}
 .dockops-toolbar{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;color:#68758b;font-size:12px}
 .dockops-toolbar label{display:flex;align-items:center;gap:9px;color:#26384d}
-.dockops-toolbar select,.dockops-panel-tools select,.dockops-queue-tools select,.dockops-queue-tools input{min-height:36px;border:1px solid #d7dce6;border-radius:7px;background:#fff;padding:7px 10px;color:#182239;font:inherit}
+.dockops-toolbar select,.dockops-panel-tools select,.dockops-queue-heading select{min-height:36px;border:1px solid #d7dce6;border-radius:7px;background:#fff;padding:7px 10px;color:#182239;font:inherit}
 .dockops-updated{white-space:nowrap}
-.dockops-refresh{height:36px;width:38px;border:1px solid #d7dce6;border-radius:7px;background:#fff;color:#1a2943;font-size:20px;cursor:pointer}
 .dockops-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1px repeat(3,minmax(0,1fr));gap:11px;margin-bottom:2px}
 .dockops-kpi{min-width:0;min-height:92px;padding:12px 15px;border:1px solid #e3e8f0;border-radius:10px;background:#fff;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;cursor:pointer;box-shadow:0 2px 9px rgba(20,41,75,.035)}
 .dockops-kpi:hover{border-color:#f0bb70;box-shadow:0 3px 14px rgba(20,41,75,.08)}
@@ -2890,7 +2877,7 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 .dockops-tabs{display:flex;align-items:center;border-bottom:1px solid #dbe2ec}
 .dockops-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:9px 14px 8px;color:#607087;font-size:13px;font-weight:650;cursor:pointer}
 .dockops-tabs button.is-active{border-bottom-color:#ff9600;color:#14213a}
-.dockops-tabs button:focus-visible,.dockops-truck:focus-visible,.dockops-status:focus-visible,.dockops-assign:focus-visible{outline:2px solid #ff9600;outline-offset:3px}
+.dockops-tabs button:focus-visible,.dockops-truck:focus-visible,.dockops-assign:focus-visible{outline:2px solid #ff9600;outline-offset:3px}
 .dockops-panel-tools{display:flex;align-items:center;justify-content:flex-start;gap:12px;color:#68758b;font-size:12px}
 .dockops-panel-tools label{white-space:nowrap}
 .dockops-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
@@ -2903,12 +2890,9 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 .dockops-card-head>strong{font-size:14px;white-space:nowrap;color:#182239}
 .dockops-card-divider{color:#aeb8c5}
 .dockops-trip-link{border:0;background:none;color:#006bfa;text-decoration:underline;text-underline-offset:2px;font-size:12px;font-weight:650;padding:0;white-space:nowrap;cursor:pointer}
-.dockops-status{display:inline-flex;position:relative;align-items:center;justify-content:center;flex:0 0 20px;width:20px;height:20px;border-radius:50%;cursor:help}
-.dockops-status i,.dockops-legend i{display:block;width:10px;height:10px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px #ffffffaf}
-.dockops-card--reserved .dockops-status i{background:#d97706}
-.dockops-card--loading .dockops-status i{background:#2563eb}
-.dockops-status:after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translate(-50%,3px);padding:5px 8px;border-radius:5px;background:#142139;color:#fff;font-size:11px;white-space:nowrap;opacity:0;visibility:hidden;z-index:5;pointer-events:none}
-.dockops-status:hover:after,.dockops-status:focus:after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.dockops-status{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:3px 8px;border-radius:20px;background:#e7f8f0;color:#18835d;font-size:11px;font-weight:650;white-space:nowrap}
+.dockops-status--reserved{background:#fff4dc;color:#9d6509}
+.dockops-status--occupied{background:#e4f1ff;color:#0864d9}
 .dockops-kebab{margin-left:auto;border:0;background:transparent;color:#26384d;padding:0 3px;font-size:17px;line-height:1;cursor:pointer}
 .dockops-info{font-size:12px;line-height:1.45;color:#334155}
 .dockops-info>div{display:flex;gap:6px;min-width:0}
@@ -2918,13 +2902,7 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 .dockops-assign:hover{background:#dcfce7}
 .dockops-arrival{display:inline-flex;gap:6px;margin-top:5px;padding:4px 9px;border-radius:5px;background:#fff2d0;color:#744c12;font-size:12px}
 .dockops-arrival strong{color:#b45309}
-.dockops-selected-details{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:13px;padding:11px 13px;border:1px solid #e4e9f0;border-radius:8px;background:#fafbfd;font-size:12px}
-.dockops-selected-summary,.dockops-detail-fields,.dockops-detail-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.dockops-selected-summary>strong{font-size:13px;color:#24344b}
-.dockops-detail-status{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:650;background:#e7f8f0;color:#18835d}
-.dockops-detail-status--reserved{background:#fff4dc;color:#9d6509}
-.dockops-detail-status--occupied{background:#e4f1ff;color:#0864d9}
-.dockops-detail-fields{color:#56667c}
+.dockops-card-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:9px}
 .dockops-action{min-height:30px;padding:5px 10px;border:1px solid #d9e2ee;border-radius:6px;background:#fff;color:#43546b;font-size:11px;font-weight:650;cursor:pointer}
 .dockops-action--primary{border-color:#16a34a;background:#16a34a;color:#fff}
 .dockops-visual-view{min-width:0}
@@ -2952,11 +2930,7 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 .dockops-legend i.is-reserved{background:#d97706}.dockops-legend i.is-occupied{background:#2563eb}
 .dockops-queue-panel{overflow:hidden}
 .dockops-queue-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px 12px;border-bottom:1px solid #e7ebf1}
-.dockops-queue-heading p{margin:4px 0 0;color:#8490a0;font-size:12px}
-.dockops-queue-count{padding:5px 10px;border-radius:30px;background:#eef3f9;color:#536a85;font-size:11px;font-weight:700;white-space:nowrap}
-.dockops-queue-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px 6px}
-.dockops-queue-tools input{width:min(350px,100%);flex:1 1 260px}
-.dockops-queue-tools select{min-width:155px}
+.dockops-queue-heading select{min-width:155px}
 .dockops-table-wrap{padding:4px 12px 12px;overflow-x:auto}
 .dockops-queue-table .ant-table-thead>tr>th{padding:10px 11px;background:#f8fafc;color:#53657c;font-size:10px;letter-spacing:.04em;white-space:nowrap}
 .dockops-queue-table .ant-table-tbody>tr>td{padding:10px 11px;font-size:12px}
@@ -2977,7 +2951,7 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 .dockops-error{margin:12px 0 0;color:#b42318;font-size:12px;font-weight:600}
 @media(max-width:1200px){.dockops-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.dockops-kpi-separator{grid-column:1/-1;width:100%;height:1px;min-height:1px;margin:1px 0;background:#cbd5e1}.dockops-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.dockops-page-heading{align-items:flex-start;flex-direction:column}.dockops-toolbar{justify-content:flex-start;flex-wrap:wrap}.dockops-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dockops-kpi-separator{grid-column:1/-1}.dockops-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dockops-panel-header{align-items:flex-start;flex-direction:column}.dockops-panel-tools{width:100%;justify-content:space-between}.dockops-queue-heading{align-items:flex-start}.dockops-table-wrap{padding-left:8px;padding-right:8px}}
-@media(max-width:480px){.dockops-panel{padding:13px 10px}.dockops-kpis{gap:7px}.dockops-kpi{min-height:82px;padding:10px}.dockops-kpi.is-selected{padding:9px}.dockops-kpi-count{font-size:24px}.dockops-card-grid{grid-template-columns:1fr}.dockops-card{min-height:106px}.dockops-queue-tools{padding-left:10px;padding-right:10px}.dockops-queue-tools input,.dockops-queue-tools select{width:100%;min-width:0;flex-basis:100%}.dockops-selected-details{align-items:flex-start}.dockops-selected-summary,.dockops-detail-fields{width:100%}.dockops-modal{padding:18px}.dockops-modal-actions>*{flex:1}.dockops-visual-bays{gap:10px;padding-left:4px;padding-right:4px}}
+@media(max-width:480px){.dockops-panel{padding:13px 10px}.dockops-kpis{gap:7px}.dockops-kpi{min-height:82px;padding:10px}.dockops-kpi.is-selected{padding:9px}.dockops-kpi-count{font-size:24px}.dockops-card-grid{grid-template-columns:1fr}.dockops-card{min-height:106px}.dockops-queue-heading{padding-left:10px;padding-right:10px}.dockops-queue-heading select{min-width:0;max-width:60%}.dockops-card-actions{gap:6px}.dockops-card-actions .dockops-action{flex:1}.dockops-modal{padding:18px}.dockops-modal-actions>*{flex:1}.dockops-visual-bays{gap:10px;padding-left:4px;padding-right:4px}}
 </style>
 
 <style id="tms-planning-kpi-reference-two-column">
