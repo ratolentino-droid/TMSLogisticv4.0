@@ -1455,7 +1455,7 @@ function yH({trip:e}){
  return(0,$.jsx)(`div`,{className:`milestone-vertical`,children:r.map((step,index)=>(0,$.jsxs)(`div`,{className:`milestone-vertical-item ${step.color}`,children:[(0,$.jsx)(`div`,{className:`milestone-vertical-rail`,children:(0,$.jsx)(`span`,{className:`milestone-vertical-dot`,style:step.color===`missed`?{background:`#c62828`,borderColor:`#c62828`,color:`#fff`}:undefined,children:step.complete?`✓`:index+1})}),(0,$.jsxs)(`div`,{className:`milestone-vertical-content`,children:[(0,$.jsx)(`strong`,{style:step.color===`missed`?{color:`#c62828`}:undefined,children:step.title}),step.details.map((detail,detailIndex)=>(0,$.jsx)(`div`,{className:`cell-sub`,children:detail},detailIndex))]})]},index))});
 }
 
-// Dock Operations uses the existing trip records and warehouse check-in actions.
+// Yard Management uses the existing trip records and warehouse check-in actions.
 function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWarn}){
  const h=(tag,props,...children)=>(0,$.jsx)(tag,children.length?{...props,children:children.length===1?children[0]:children}:props);
  const dockIds=[`Dock 01`,`Dock 02`,`Dock 03`,`Dock 04`];
@@ -1606,11 +1606,13 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onRefresh,onWa
  const statusKpiFilter=activeKpi===`ALL`||activeKpi===`TOTAL_TRUCKS`||activeKpi===`WAITING`||activeKpi===`APPROACHING`?null:activeKpi;
  const statusFilteredDocks=statusKpiFilter?dockRecords.filter(dock=>dock.status===statusKpiFilter.toLowerCase()):dockRecords;
  return h(`div`,{className:`dockops-page`},
-  h(`div`,{className:`dockops-toolbar`},h(`label`,{},h(`strong`,{},`Facility`),h(`select`,{value:facility,onChange:event=>{setFacility(event.target.value);setSelectedDock(null);setActiveKpi(`ALL`);setQueueFilter(`ALL`)}},h(`option`,{value:`DC URC Calamba`},`DC URC Calamba`))),h(`span`,{className:`dockops-updated`},`Last Updated: ${lastUpdated}`),h(`button`,{type:`button`,className:`dockops-refresh`,onClick:refresh,'aria-label':`Refresh Dock Operations`},`...`)),
+  h(`div`,{className:`dockops-page-heading`},h(`h1`,{},`Yard Management`),h(`div`,{className:`dockops-toolbar`},h(`label`,{},h(`strong`,{},`Facility`),h(`select`,{value:facility,onChange:event=>{setFacility(event.target.value);setSelectedDock(null);setActiveKpi(`ALL`);setQueueFilter(`ALL`)}},h(`option`,{value:`DC URC Calamba`},`DC URC Calamba`))),h(`span`,{className:`dockops-updated`},`Last Updated: ${lastUpdated}`),h(`button`,{type:`button`,className:`dockops-refresh`,onClick:refresh,'aria-label':`Refresh Dock Operations`},`...`))),
   h(`section`,{className:`dockops-kpis`},...kpiItems.slice(0,4).map(renderKpi),h(`div`,{className:`dockops-kpi-separator`,role:`separator`,'aria-label':`Dock and truck KPI groups`}),...kpiItems.slice(4).map(renderKpi)),
   h(`section`,{className:`dockops-panel`},
-   h(`div`,{className:`dockops-panel-header`},h(`div`,{className:`dockops-tabs-heading`},h(`h2`,{},`Dock Availability`),h(`div`,{className:`dockops-tabs`},h(`button`,{type:`button`,className:view===`card`?`is-active`:``,role:`tab`,'aria-selected':view===`card`,onClick:()=>setView(`card`)},`Card`),h(`button`,{type:`button`,className:view===`visual`?`is-active`:``,role:`tab`,'aria-selected':view===`visual`,onClick:()=>setView(`visual`)},`Visual`)))),
-    h(`div`,{className:`dockops-panel-tools`},view===`card`&&h(`label`,{},`Sort: `,h(`select`,{value:sort,onChange:event=>setSort(event.target.value),'aria-label':`Sort dock availability`},h(`option`,{value:`available`},`Available first`),h(`option`,{value:`occupied`},`Occupied first`),h(`option`,{value:`number`},`Dock number`))),h(`span`,{},view===`card`?`Showing ${statusFilteredDocks.length} of ${dockRecords.length} docks`:`${dockRecords.length} configured docks`)),
+   h(`div`,{className:`dockops-panel-header`},
+    h(`div`,{className:`dockops-tabs-heading`},h(`h2`,{},`Dock Availability`),h(`div`,{className:`dockops-tabs`},h(`button`,{type:`button`,className:view===`card`?`is-active`:``,role:`tab`,'aria-selected':view===`card`,onClick:()=>setView(`card`)},`Card`),h(`button`,{type:`button`,className:view===`visual`?`is-active`:``,role:`tab`,'aria-selected':view===`visual`,onClick:()=>setView(`visual`)},`Visual`))),
+    h(`div`,{className:`dockops-panel-tools`},view===`card`&&h(`label`,{},`Sort: `,h(`select`,{value:sort,onChange:event=>setSort(event.target.value),'aria-label':`Sort dock availability`},h(`option`,{value:`available`},`Available first`),h(`option`,{value:`occupied`},`Occupied first`),h(`option`,{value:`number`},`Dock number`))),h(`span`,{},view===`card`?`Showing ${statusFilteredDocks.length} of ${dockRecords.length} docks`:`${dockRecords.length} configured docks`))
+   ),
     view===`card`?h(`div`,{className:`dockops-card-grid`},...sortedDocks.map(renderDockCard)):h(`div`,{className:`dockops-visual-view`},
      h(`div`,{className:`dockops-yard-title`},`YARD ? ${facility}`),
      h(`div`,{className:`dockops-yard-scroll`},h(`div`,{className:`dockops-yard-station`},h(`div`,{className:`dockops-warehouse`},`WAREHOUSE ? LOADING / UNLOADING BAY`),h(`div`,{className:`dockops-visual-bays`},...dockRecords.map(renderVisualDock)),h(`div`,{className:`dockops-driveway`},`VEHICLE MANEUVERING AREA`))),
@@ -2862,9 +2864,12 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 @media(max-width:380px){.ct-kpi-grid > .kpi-card:nth-child(n):after{background-size:18px 18px}}
 
 
-/* Dock Operations styles are isolated to the warehouse module. */
+/* Yard Management styles are isolated to this module. */
 .dockops-page{display:flex;flex-direction:column;gap:14px;min-width:0}
-.dockops-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:12px;color:#68758b;font-size:12px}
+.page-content:has(> .dockops-page)>.page-heading{display:none}
+.dockops-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+.dockops-page-heading h1{margin:0;font-size:28px;font-weight:700;line-height:1.25;letter-spacing:-.04em}
+.dockops-toolbar{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;color:#68758b;font-size:12px}
 .dockops-toolbar label{display:flex;align-items:center;gap:9px;color:#26384d}
 .dockops-toolbar select,.dockops-panel-tools select,.dockops-queue-tools select,.dockops-queue-tools input{min-height:36px;border:1px solid #d7dce6;border-radius:7px;background:#fff;padding:7px 10px;color:#182239;font:inherit}
 .dockops-updated{white-space:nowrap}
@@ -2886,7 +2891,7 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 .dockops-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:9px 14px 8px;color:#607087;font-size:13px;font-weight:650;cursor:pointer}
 .dockops-tabs button.is-active{border-bottom-color:#ff9600;color:#14213a}
 .dockops-tabs button:focus-visible,.dockops-truck:focus-visible,.dockops-status:focus-visible,.dockops-assign:focus-visible{outline:2px solid #ff9600;outline-offset:3px}
-.dockops-panel-tools{display:flex;align-items:center;justify-content:flex-end;gap:12px;color:#68758b;font-size:12px}
+.dockops-panel-tools{display:flex;align-items:center;justify-content:flex-start;gap:12px;color:#68758b;font-size:12px}
 .dockops-panel-tools label{white-space:nowrap}
 .dockops-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .dockops-card{min-width:0;min-height:112px;padding:9px 12px 10px;border:1px solid #dce5df;border-radius:9px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
@@ -2971,7 +2976,7 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 .dockops-confirm:disabled,.dockops-cancel:disabled{opacity:.55;cursor:not-allowed}
 .dockops-error{margin:12px 0 0;color:#b42318;font-size:12px;font-weight:600}
 @media(max-width:1200px){.dockops-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.dockops-kpi-separator{grid-column:1/-1;width:100%;height:1px;min-height:1px;margin:1px 0;background:#cbd5e1}.dockops-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.dockops-toolbar{justify-content:flex-start;flex-wrap:wrap}.dockops-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dockops-kpi-separator{grid-column:1/-1}.dockops-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dockops-panel-header{align-items:flex-start;flex-direction:column}.dockops-panel-tools{width:100%;justify-content:space-between}.dockops-queue-heading{align-items:flex-start}.dockops-table-wrap{padding-left:8px;padding-right:8px}}
+@media(max-width:760px){.dockops-page-heading{align-items:flex-start;flex-direction:column}.dockops-toolbar{justify-content:flex-start;flex-wrap:wrap}.dockops-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dockops-kpi-separator{grid-column:1/-1}.dockops-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dockops-panel-header{align-items:flex-start;flex-direction:column}.dockops-panel-tools{width:100%;justify-content:space-between}.dockops-queue-heading{align-items:flex-start}.dockops-table-wrap{padding-left:8px;padding-right:8px}}
 @media(max-width:480px){.dockops-panel{padding:13px 10px}.dockops-kpis{gap:7px}.dockops-kpi{min-height:82px;padding:10px}.dockops-kpi.is-selected{padding:9px}.dockops-kpi-count{font-size:24px}.dockops-card-grid{grid-template-columns:1fr}.dockops-card{min-height:106px}.dockops-queue-tools{padding-left:10px;padding-right:10px}.dockops-queue-tools input,.dockops-queue-tools select{width:100%;min-width:0;flex-basis:100%}.dockops-selected-details{align-items:flex-start}.dockops-selected-summary,.dockops-detail-fields{width:100%}.dockops-modal{padding:18px}.dockops-modal-actions>*{flex:1}.dockops-visual-bays{gap:10px;padding-left:4px;padding-right:4px}}
 </style>
 
