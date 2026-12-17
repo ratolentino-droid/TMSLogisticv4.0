@@ -1473,7 +1473,6 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onWarn}){
  const [departureError,setDepartureError]=(0,_.useState)(``);
  const [queueFilter,setQueueFilter]=(0,_.useState)(`ALL`);
  const [now,setNow]=(0,_.useState)(Date.now());
- const [lastUpdated]=(0,_.useState)(()=>sH());
  const approachStartedAtRef=(0,_.useRef)(new Map());
  const simulatedArrivalIdsRef=(0,_.useRef)(new Set());
  (0,_.useEffect)(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[]);
@@ -1632,7 +1631,7 @@ function __TMSDockOpsPanel({allTrips,onUpdate,onNotify,onOpenTrip,onWarn}){
  const statusKpiFilter=activeKpi===`ALL`||activeKpi===`TOTAL_TRUCKS`||activeKpi===`WAITING`||activeKpi===`APPROACHING`?null:activeKpi;
  const statusFilteredDocks=statusKpiFilter?dockRecords.filter(dock=>dock.status===statusKpiFilter.toLowerCase()):dockRecords;
  return h(`div`,{className:`dockops-page`},
-  h(`div`,{className:`dockops-page-heading`},h(`h1`,{},`Yard Management`),h(`div`,{className:`dockops-toolbar`},h(`label`,{},h(`strong`,{},`Facility`),h(`select`,{value:facility,onChange:event=>{setFacility(event.target.value);setSelectedDock(null);setActiveKpi(`ALL`);setQueueFilter(`ALL`)}},h(`option`,{value:`DC URC Calamba`},`DC URC Calamba`))),h(`span`,{className:`dockops-updated`},`Last Updated: ${lastUpdated}`))),
+  h(`div`,{className:`dockops-page-heading`},h(`h1`,{},`Yard Management`),h(`div`,{className:`dockops-toolbar`},h(`label`,{},h(`strong`,{},`Facility`),h(`select`,{value:facility,onChange:event=>{setFacility(event.target.value);setSelectedDock(null);setActiveKpi(`ALL`);setQueueFilter(`ALL`)}},h(`option`,{value:`DC URC Calamba`},`DC URC Calamba`))))),
   h(`section`,{className:`dockops-kpis`},...kpiItems.slice(0,4).map(renderKpi),h(`div`,{className:`dockops-kpi-separator`,role:`separator`,'aria-label':`Dock and truck KPI groups`}),...kpiItems.slice(4).map(renderKpi)),
   h(`section`,{className:`dockops-panel`},
    h(`div`,{className:`dockops-panel-header`},
@@ -1661,7 +1660,7 @@ function TmsSidebar({role,active,onNavigate}){
   const modules=nH.filter(item=>["planning","dispatch","dock"].includes(item.key)&&item.roles.includes(role));
   if(!modules.length)return null;
   modules.push({key:"admin",label:"Admin"});
-  const short={planning:"Transport",dispatch:"Dispatch",dock:"Yard Mgmt",admin:"Admin"};
+  const short={planning:"Transport Planning",dispatch:"Dispatch Console",dock:"Yard Management",admin:"Admin"};
   const outline=path=>el("svg",{width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinejoin:"round","aria-hidden":true},el("path",{d:path}));
   const icons={
     dock:outline("M3 21V8l9-5 9 5v13H3ZM7 21V11h10v10M7 14h10M7 17h10"),
@@ -2280,7 +2279,7 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 @media(min-width:761px){
  .tms-side button{flex-direction:column;gap:6px;padding:12px 0;font-size:12px}
  .tms-side .side-full{display:none}
- .tms-side .side-short{display:block}
+ .tms-side .side-short{display:block;max-width:100%;white-space:normal;text-align:center}
  .tms-side-inner{overflow-x:hidden}
  .tms-side button>*{flex:none}
 }
@@ -2941,7 +2940,6 @@ return(0,$.jsxs)(od,{theme:{algorithm:aB.defaultAlgorithm,cssVar:{key:`fleet-con
 .dockops-toolbar{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;color:#68758b;font-size:12px}
 .dockops-toolbar label{display:flex;align-items:center;gap:9px;color:#26384d}
 .dockops-toolbar select,.dockops-panel-tools select,.dockops-queue-heading select{min-height:36px;border:1px solid #d7dce6;border-radius:7px;background:#fff;padding:7px 10px;color:#182239;font:inherit}
-.dockops-updated{white-space:nowrap}
 .dockops-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1px repeat(3,minmax(0,1fr));gap:11px;margin-bottom:2px}
 .dockops-kpi{min-width:0;min-height:92px;padding:12px 15px;border:1px solid #e3e8f0;border-radius:10px;background:#fff;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;cursor:pointer;box-shadow:0 2px 9px rgba(20,41,75,.035)}
 .dockops-kpi:hover{border-color:#f0bb70;box-shadow:0 3px 14px rgba(20,41,75,.08)}
